@@ -1,0 +1,10 @@
+{
+  "name": "mpls-guardian-api",
+  "version": "1.0.0",
+  "description": "MPLS Guardian AI API for Vercel",
+  "main": "app.py",
+  "scripts": {
+    "start": "python app.py"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,6 @@
+[python]
+version = "3.11"
+
+[vc]
+runtime = "python3.11"
+handler = "handler"  # This will be the function name
