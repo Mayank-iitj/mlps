@@ -54,7 +54,7 @@ def get_security_score(db: Session = Depends(get_db)):
     elif security_score >= 60:
         risk_level = "medium"
     elif security_score >= 40:
-        risk_level = high = "high"
+        risk_level = "high"
     else:
         risk_level = "critical"
 

@@ -11,6 +11,7 @@ from app.routes import (
     simulation, reports
 )
 from app.services.synth_data import initialize_synthetic_data
+from app.services.ml_engine import MLPredictionEngine
 
 # Configure logging
 logging.basicConfig(
@@ -30,7 +31,7 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         # Check if data exists
-        from app.models import Node
+        from app.models import Node, Prediction
         node_count = db.query(Node).count()
 
         if node_count == 0:
@@ -38,6 +39,28 @@ async def lifespan(app: FastAPI):
             initialize_synthetic_data(db)
         else:
             logger.info(f"Database already has {node_count} nodes")
+
+        # Generate predictions using ML engine
+        pred_count = db.query(Prediction).count()
+        if pred_count == 0:
+            logger.info("Generating ML predictions...")
+            ml_engine = MLPredictionEngine(db)
+            predictions = ml_engine.generate_all_predictions()
+
+            for pred_data in predictions:
+                pred = Prediction(
+                    node_id=pred_data["node_id"],
+                    type=pred_data["type"],
+                    probability=pred_data["probability"],
+                    confidence=pred_data["confidence"],
+                    eta_minutes=pred_data["eta_minutes"],
+                    impact_score=pred_data["impact_score"],
+                    impact_description=pred_data["impact_description"],
+                    status="active"
+                )
+                db.add(pred)
+            db.commit()
+            logger.info(f"Generated {len(predictions)} predictions")
 
     finally:
         db.close()
